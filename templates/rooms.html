@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Rooms{% endblock %}
+{% block content %}
+<h3>Rooms</h3>
+<div class="row">
+  <div class="col-md-6">
+    <form method="post">
+      <div class="mb-2"><input name="room_id" class="form-control" placeholder="Room ID"></div>
+      <div class="mb-2"><input name="capacity" class="form-control" type="number" placeholder="Capacity"></div>
+      <button class="btn btn-success" name="action" value="add_manual">Add Room</button>
+    </form>
+  </div>
+  <div class="col-md-6">
+    <form method="post" enctype="multipart/form-data">
+      <div class="d-flex gap-2"><input type="file" name="file" class="form-control" accept=".csv"><button class="btn btn-primary">Upload CSV</button></div>
+      <div class="form-text">CSV: room_id,capacity</div>
+    </form>
+  </div>
+</div>
+
+<table class="table table-sm mt-3"><thead><tr><th>#</th><th>Room</th><th>Capacity</th><th>Action</th></tr></thead>
+<tbody>{% for r in rooms %}<tr><td>{{ loop.index }}</td><td>{{ r.room_id }}</td><td>{{ r.capacity }}</td><td><button class="btn btn-sm btn-danger delete-room" data-id="{{ r.id }}">Delete</button></td></tr>{% else %}<tr><td colspan="4">No rooms</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

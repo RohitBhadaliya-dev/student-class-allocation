@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<h3>Students</h3>
+<form method="post" class="mb-3">
+  <div class="row g-2">
+    <div class="col-md-3"><input name="sid" class="form-control" placeholder="SID"></div>
+    <div class="col-md-4"><input name="name" class="form-control" placeholder="Name"></div>
+    <div class="col-md-3"><input name="specialization" class="form-control" placeholder="Specialization"></div>
+    <div class="col-md-2"><button class="btn btn-success" name="action" value="add_manual">Add</button></div>
+  </div>
+</form>
+
+<form method="post" enctype="multipart/form-data" class="mb-3">
+  <div class="d-flex gap-2">
+    <input type="file" name="file" accept=".csv" class="form-control" style="max-width:400px;">
+    <button class="btn btn-primary">Upload CSV</button>
+  </div>
+  <div class="form-text">CSV format: sid,name,specialization</div>
+</form>
+
+<table class="table table-sm">
+<thead><tr><th>#</th><th>SID</th><th>Name</th><th>Spec</th><th>Action</th></tr></thead>
+<tbody>
+  {% for s in students %}
+  <tr>
+    <td>{{ loop.index }}</td><td>{{ s.sid }}</td><td>{{ s.name }}</td><td>{{ s.specialization or '' }}</td>
+    <td><button class="btn btn-sm btn-danger delete-student" data-id="{{ s.id }}">Delete</button></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">No students</td></tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

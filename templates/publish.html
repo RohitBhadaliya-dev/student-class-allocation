@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Publish{% endblock %}
+{% block content %}
+<h3>Publish Schedule</h3>
+<form method="post" class="mb-3">
+  <button class="btn btn-success me-2" name="action" value="publish_all">Publish All</button>
+  <button class="btn btn-warning me-2" name="action" value="unpublish_all">Unpublish All</button>
+  <a class="btn btn-secondary" href="{{ url_for('download_published') }}">Download Published CSV</a>
+</form>
+
+<table class="table table-sm">
+<thead><tr><th>#</th><th>Course</th><th>Day</th><th>Time</th><th>Room</th><th>Published</th></tr></thead>
+<tbody>
+  {% for e in entries %}
+  <tr><td>{{ loop.index }}</td><td>{{ e.course_code }} - {{ e.course_name }}</td><td>{{ e.day_of_week }}</td><td>{{ e.start_time }}-{{ e.end_time }}</td><td>{{ e.room or '' }}</td><td>{{ 'Yes' if e.published else 'No' }}</td></tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

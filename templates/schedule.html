@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Class Schedule{% endblock %}
+
+{% block page_title %}Class Schedule{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <h4 class="mb-4">Published Schedule</h4>
+
+    {% if schedule %}
+      <div class="accordion" id="scheduleAccordion">
+        {% for day, classes in schedule.items() %}
+          <div class="accordion-item mb-2 border rounded overflow-hidden shadow-sm">
+            <h2 class="accordion-header" id="heading{{ loop.index }}">
+              <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="collapse{{ loop.index }}">
+                <strong class="fs-5">{{ day }}</strong> 
+                <span class="badge bg-primary rounded-pill ms-3">{{ classes | length }} Classes</span>
+              </button>
+            </h2>
+            <div id="collapse{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}" aria-labelledby="heading{{ loop.index }}" data-bs-parent="#scheduleAccordion">
+              <div class="accordion-body p-0">
+                <div class="table-responsive mb-0">
+                  <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th scope="col" class="ps-3">Time</th>
+                        <th scope="col">Course</th>
+                        <th scope="col">Faculty</th>
+                        <th scope="col">Room</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for c in classes %}
+                      <tr>
+                        <td class="ps-3 text-nowrap fw-medium">{{ c.start_time }} - {{ c.end_time }}</td>
+                        <td>
+                          <div class="fw-bold">{{ c.course_code }}</div>
+                          <div class="text-secondary small">{{ c.course_name }}</div>
+                        </td>
+                        <td>
+                          {% if c.faculty %}
+                            <i class="bi bi-person-fill text-muted me-1"></i> {{ c.faculty.name }}
+                          {% else %}
+                            <em class="text-muted">TBA</em>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if c.room %}
+                            <span class="badge bg-light text-dark border">{{ c.room }}</span>
+                          {% else %}
+                            <em class="text-muted">TBA</em>
+                          {% endif %}
+                        </td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-info d-flex align-items-center" role="alert">
+        <i class="bi bi-info-circle-fill me-3 fs-3"></i>
+        <div>
+          <strong>No schedule published!</strong><br>
+          There are currently no classes published to the public schedule.
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

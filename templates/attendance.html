@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+<h3>Daily Attendance</h3>
+
+<div class="row mb-3">
+  <div class="col-md-4">
+    <form method="get" class="d-flex gap-2">
+      <input type="date" class="form-control" name="date" value="{{ sel_date.isoformat() }}">
+      <button class="btn btn-secondary" type="submit">Load</button>
+      <a class="btn btn-outline-primary" href="{{ url_for('attendance_download', date=sel_date.isoformat()) }}">Download CSV</a>
+    </form>
+  </div>
+</div>
+
+<form method="post">
+  <input type="hidden" name="date" value="{{ sel_date.isoformat() }}">
+  <table class="table table-sm">
+    <thead><tr><th>#</th><th>SID</th><th>Name</th><th>Spec</th><th>Presence</th></tr></thead>
+    <tbody>
+      {% for s in students %}
+      {% set att = att_map.get(s.id) %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ s.sid }}</td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.specialization or '' }}</td>
+        <td>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="status_{{ s.id }}" id="present_{{ s.id }}" value="present"
+                   {% if att and att.status == 'present' %}checked{% endif %}>
+            <label class="form-check-label" for="present_{{ s.id }}">Present</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="status_{{ s.id }}" id="absent_{{ s.id }}" value="absent"
+                   {% if not att or att.status == 'absent' %}checked{% endif %}>
+            <label class="form-check-label" for="absent_{{ s.id }}">Absent</label>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="mt-2">
+    <button class="btn btn-success" type="submit">Save Attendance</button>
+    <a class="btn btn-link" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+  </div>
+</form>
+{% endblock %}

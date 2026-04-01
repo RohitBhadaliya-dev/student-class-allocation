@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<!-- hidden container carrying numeric data safely to JS -->
+<div id="dashboard-data"
+     data-students="{{ total_students|default(0)|int }}"
+     data-faculty="{{ total_faculty|default(0)|int }}"
+     data-classes="{{ total_courses|default(0)|int }}"
+     data-rooms="{{ total_rooms|default(0)|int }}"
+     style="display:none"></div>
+
+<!-- KPI CARDS -->
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="glass-card kpi-card kpi-blue">
+      <div class="kpi-icon"><i class="bi bi-people"></i></div>
+      <div class="kpi-value">{{ total_students|default(0)|int }}</div>
+      <div class="kpi-label">Total Students</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="glass-card kpi-card kpi-green">
+      <div class="kpi-icon"><i class="bi bi-person-badge"></i></div>
+      <div class="kpi-value">{{ total_faculty|default(0)|int }}</div>
+      <div class="kpi-label">Faculty Members</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="glass-card kpi-card kpi-orange">
+      <div class="kpi-icon"><i class="bi bi-journal-bookmark"></i></div>
+      <div class="kpi-value">{{ total_courses|default(0)|int }}</div>
+      <div class="kpi-label">Total Classes</div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="glass-card kpi-card kpi-red">
+      <div class="kpi-icon"><i class="bi bi-building"></i></div>
+      <div class="kpi-value">{{ total_rooms|default(0)|int }}</div>
+      <div class="kpi-label">Rooms Available</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CHARTS -->
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="glass-card p-4 chart-card">
+      <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart me-2"></i>Students vs Faculty</h5>
+      <canvas id="studentStaffChart" width="400" height="300"></canvas>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="glass-card p-4 chart-card">
+      <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-line me-2"></i>Classes vs Rooms</h5>
+      <canvas id="courseSubjectsChart" width="400" height="300"></canvas>
+      
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVITY + WEEKLY STATS -->
+<div class="row g-4 mt-4">
+  <div class="col-lg-8">
+    <div class="glass-card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+
+      <ul class="timeline">
+        <li><span class="time-dot"></span>Dashboard accessed by {{ current_user.username if current_user.is_authenticated else 'Guest' }}</li>
+        <li><span class="time-dot"></span>{{ total_students|default(0)|int }} students currently registered</li>
+        <li><span class="time-dot"></span>{{ total_courses|default(0)|int }} classes scheduled</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="glass-card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-calendar-week me-2"></i>Weekly Stats</h5>
+
+      <div class="progress-block mb-3">
+        <div class="d-flex justify-content-between"><small>Classes Filled</small> <small>80%</small></div>
+        <div class="progress"><div class="progress-bar bg-success" style="width:80%"></div></div>
+      </div>
+
+      <div class="progress-block mb-3">
+        <div class="d-flex justify-content-between"><small>Room Usage</small> <small>65%</small></div>
+        <div class="progress"><div class="progress-bar bg-info" style="width:65%"></div></div>
+      </div>
+
+      <div class="progress-block">
+        <div class="d-flex justify-content-between"><small>Attendance</small> <small>92%</small></div>
+        <div class="progress"><div class="progress-bar bg-warning" style="width:92%"></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Ensure Chart.js is loaded once -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Read safe numeric values from data attributes
+  const dataEl = document.getElementById('dashboard-data');
+  const totals = {
+    students: Number(dataEl?.dataset?.students || 0),
+    faculty: Number(dataEl?.dataset?.faculty || 0),
+    classes: Number(dataEl?.dataset?.classes || 0),
+    rooms: Number(dataEl?.dataset?.rooms || 0)
+  };
+
+  // Helper to safely create a chart
+  function safeCreateChart(canvasId, config) {
+    try {
+      const el = document.getElementById(canvasId);
+      if (!el) return null;
+      return new Chart(el, config);
+    } catch (err) {
+      // Log to console so you can inspect in browser devtools
+      console.error("Chart creation failed for", canvasId, err);
+      return null;
+    }
+  }
+
+  // PIE CHART: Students vs Faculty
+  safeCreateChart('studentStaffChart', {
+    type: 'pie',
+    data: {
+      labels: ['Students', 'Faculty'],
+      datasets: [{
+        data: [totals.students, totals.faculty],
+        backgroundColor: ['#4f8cff', '#ff6384']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } },
+      animation: { duration: 700 }
+    }
+  });
+
+  // BAR CHART: Classes vs Rooms
+  safeCreateChart('courseSubjectsChart', {
+    type: 'bar',
+    data: {
+      labels: ['Classes', 'Rooms'],
+      datasets: [{
+        label: 'Count',
+        data: [totals.classes, totals.rooms],
+        backgroundColor: ['#ffb84d', '#4caf50']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 700 },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { precision: 0 }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+});
+</script>
+{% endblock %}

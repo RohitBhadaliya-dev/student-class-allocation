@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Classes{% endblock %}
+{% block content %}
+<h3>Classes</h3>
+
+<form method="post" class="row g-2 mb-3">
+  <div class="col-md-2"><input name="course_code" class="form-control" placeholder="Code" required></div>
+  <div class="col-md-3"><input name="course_name" class="form-control" placeholder="Course name" required></div>
+  <div class="col-md-2">
+    <select name="faculty_id" class="form-select">
+      <option value="">No faculty</option>
+      {% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-1">
+    <select name="day_of_week" class="form-select">
+      <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option>
+    </select>
+  </div>
+  <div class="col-md-1"><input name="start_time" class="form-control" value="09:00"></div>
+  <div class="col-md-1"><input name="end_time" class="form-control" value="10:00"></div>
+  <div class="col-md-1"><input name="room" class="form-control" placeholder="Room"></div>
+  <div class="col-md-1"><button class="btn btn-success">Add</button></div>
+</form>
+
+<table class="table table-sm">
+<thead><tr><th>#</th><th>Code</th><th>Name</th><th>Faculty</th><th>Day</th><th>Time</th><th>Room</th><th>Action</th></tr></thead>
+<tbody>
+  {% for e in entries %}
+  <tr><td>{{ loop.index }}</td><td>{{ e.course_code }}</td><td>{{ e.course_name }}</td><td>{{ e.faculty.name if e.faculty else '' }}</td><td>{{ e.day_of_week }}</td><td>{{ e.start_time }}-{{ e.end_time }}</td><td>{{ e.room or '' }}</td>
+    <td><button class="btn btn-sm btn-danger delete-class" data-id="{{ e.id }}">Delete</button></td></tr>
+  {% else %}
+  <tr><td colspan="8">No classes</td></tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

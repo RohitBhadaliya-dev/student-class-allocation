@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h3>Reports</h3>
+<h5>Specialization counts</h5>
+<table class="table table-sm">
+<thead><tr><th>Specialization</th><th>Count</th></tr></thead>
+<tbody>
+  {% for spec, cnt in spec_counts %}
+  <tr><td>{{ spec or 'Unspecified' }}</td><td>{{ cnt }}</td></tr>
+  {% else %}
+  <tr><td colspan="2">No data</td></tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

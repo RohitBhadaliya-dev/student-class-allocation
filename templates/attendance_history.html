@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Attendance History{% endblock %}
+
+{% block content %}
+<h3>Attendance history: {{ student.name }} ({{ student.sid }})</h3>
+<table class="table table-sm">
+  <thead><tr><th>#</th><th>Date</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr><td>{{ loop.index }}</td><td>{{ r.date.isoformat() }}</td><td>{{ r.status }}</td></tr>
+    {% else %}
+    <tr><td colspan="3">No records</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<a class="btn btn-outline-secondary" href="{{ url_for('attendance_page') }}">Back</a>
+{% endblock %}
